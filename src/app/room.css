@@ -1,0 +1,123 @@
+/* ---------- CH 01 Branding: the drafting table inside the studio scene
+   --rin (0..1) brings the room in at the end of PIXO's walk; --t (0..1) on each sheet deals it onto the table. */
+
+.room-anchor { position: absolute; left: 0; width: 1px; pointer-events: none; scroll-margin-top: -84px; /* cancels the page scroll-padding, so links land exactly in the room */ }
+
+.room-brand { --rin: 0; position: absolute; inset: 0; z-index: 7; pointer-events: none; }
+.room-brand[data-active="1"] .sheet, .room-brand[data-active="1"] .detail-backdrop { pointer-events: auto; }
+
+.room-head {
+  position: absolute; top: calc(84px + env(safe-area-inset-top, 0px)); right: max(4vw, 24px); width: min(52vw, 760px);
+  display: grid; gap: 6px; justify-items: start;
+  opacity: var(--rin); transform: translateY(calc((1 - var(--rin)) * -24px));
+}
+/* the channel label, in the screen font of PIXO, with a lit pixel */
+.room-ch { display: inline-flex; align-items: center; gap: 10px; font: 400 26px/1 var(--font-screen); letter-spacing: .08em; text-transform: uppercase; color: var(--chapter-brand); text-shadow: 0 0 12px rgba(255, 181, 71, .55); }
+.room-ch i { width: 12px; height: 12px; background: var(--chapter-brand); box-shadow: 0 0 10px rgba(255, 181, 71, .8); animation: room-ch-blink 1.6s steps(1) infinite; }
+@keyframes room-ch-blink { 50% { opacity: .35; } }
+/* the title: big display type, lit by the amber lamp */
+.room-title { margin: 0; font: 700 clamp(48px, 5.6vw, 84px)/.95 var(--font-display); letter-spacing: -0.01em; color: var(--scan-200);
+  text-shadow: 0 0 28px rgba(255, 181, 71, .28), 0 2px 18px rgba(5, 11, 24, .9); }
+
+/* the table: a dark cutting mat on a wooden edge, lit by the amber lamp, tilted away from us */
+.table {
+  position: absolute; right: max(4vw, 24px); bottom: 6svh; width: min(52vw, 760px); height: 60svh;
+  perspective: 1400px; perspective-origin: 50% 0%;
+  opacity: var(--rin);
+}
+.table-top {
+  position: absolute; inset: 0; border-radius: 18px; transform-style: preserve-3d; transform-origin: 50% 100%;
+  transform: rotateX(calc(14deg + (1 - var(--rin)) * 50deg)) translateY(calc((1 - var(--rin)) * 12svh));
+  background:
+    radial-gradient(ellipse 60% 55% at 18% 8%, rgba(255, 181, 71, .28), transparent 70%),
+    linear-gradient(rgba(62, 224, 192, .07) 1px, transparent 1px) 0 0 / 28px 28px,
+    linear-gradient(90deg, rgba(62, 224, 192, .07) 1px, transparent 1px) 0 0 / 28px 28px,
+    #0f2a2a;
+  box-shadow: inset 0 0 0 10px #3a2a1e, inset 0 0 0 12px #5a4230, 0 40px 60px rgba(0, 0, 0, .55);
+}
+.table-label { display: none; position: absolute; top: 10px; left: 50%; transform: translateX(-50%); z-index: 2; white-space: nowrap; font: 600 12px/16px var(--font-display); letter-spacing: .14em; text-transform: uppercase; color: var(--chapter-brand); background: #2a1e15; border: 1px solid #5a4230; border-radius: 999px; padding: 3px 10px; }
+.sheets { list-style: none; margin: 0; padding: 7% 7% 6%; height: 100%; box-sizing: border-box; display: grid; grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr)); grid-template-rows: repeat(var(--rows, 2), minmax(0, 1fr)); gap: 6% 5%; transform-style: preserve-3d; }
+
+.sheet-slot {
+  --t: 0; transform-style: preserve-3d; min-height: 0; min-width: 0;
+  opacity: var(--t);
+  transform: translate3d(0, calc((1 - var(--t)) * -38svh), calc((1 - var(--t)) * 120px)) rotate(calc(var(--tilt) + (1 - var(--t)) * 14deg));
+}
+.sheet {
+  position: relative; display: flex; flex-direction: column; gap: 8px; width: 100%; height: 100%; padding: 14px 14px 12px; box-sizing: border-box;
+  background: #f4efe4; color: #1b1b1e; border: 0; border-radius: 4px; text-align: left; cursor: pointer; pointer-events: none;
+  box-shadow: 0 2px 0 rgba(0, 0, 0, .15), 0 14px 24px rgba(0, 0, 0, .45);
+  transition: transform 260ms cubic-bezier(.2, .8, .2, 1), box-shadow 260ms ease-out;
+  font-family: var(--font-body), sans-serif;
+}
+.sheet:hover, .sheet:focus-visible { transform: translateZ(40px) translateY(-8px) rotate(calc(var(--tilt) * -1)) scale(1.04); box-shadow: 0 4px 0 rgba(0, 0, 0, .12), 0 30px 40px rgba(0, 0, 0, .5); }
+.sheet:focus-visible { outline: 3px solid var(--chapter-brand); outline-offset: 4px; }
+.sheet-art { position: relative; flex: 1; min-height: 0; display: grid; place-items: center; background: #fbf8f1; border: 1px solid #e3dccd; border-radius: 2px; overflow: hidden; }
+.sheet-art svg { width: 100%; height: 100%; }
+.sheet-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.sheet-meta { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 13px; color: #5d5a55; }
+.sheet-meta b { font: 700 16px/1.2 var(--font-display), sans-serif; color: #1b1b1e; }
+.sheet-swatches { display: flex; gap: 4px; }
+.sheet-swatches i { flex: 1; height: 8px; border-radius: 2px; }
+.tape { position: absolute; top: -9px; width: 56px; height: 18px; background: rgba(255, 220, 160, .55); box-shadow: 0 1px 2px rgba(0, 0, 0, .15); }
+.tape-l { left: 10px; transform: rotate(-8deg); }
+.tape-r { right: 10px; transform: rotate(7deg); }
+.stamp { position: absolute; top: 18px; right: 16px; font: 700 11px/1 var(--font-display), sans-serif; letter-spacing: .14em; text-transform: uppercase; color: #c2365a; border: 2px solid #c2365a; border-radius: 4px; padding: 4px 6px; transform: rotate(8deg); opacity: .85; background: rgba(244, 239, 228, .8); }
+
+/* ---------- a sheet, opened */
+.detail-backdrop { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; padding: 24px; background: rgba(5, 11, 24, .78); backdrop-filter: blur(6px); animation: detail-in 240ms ease-out; }
+@keyframes detail-in { from { opacity: 0; } }
+.detail { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; width: min(920px, 100%); max-height: calc(100svh - 48px); overflow: auto; padding: 28px; box-sizing: border-box; background: var(--tube-800); border: 1px solid var(--edge-400); border-radius: var(--radius-tube); box-shadow: var(--panel); }
+.detail-art { background: #f4efe4; border-radius: 6px; padding: 14px; display: grid; }
+.detail-art .sheet-art { min-height: 260px; }
+.detail-body { display: grid; gap: 10px; align-content: start; }
+.detail-body h3 { margin: 0; font: 700 36px/1.05 var(--font-display); }
+.detail-body h4 { margin: 10px 0 0; font: 600 12px/16px var(--font-display); letter-spacing: .12em; text-transform: uppercase; color: var(--scan-400); }
+.detail-body p { margin: 0; line-height: 1.6; }
+.detail-meta { color: var(--scan-400); font-size: 14px; }
+.detail-tags { display: flex; flex-wrap: wrap; gap: 8px; padding-right: 52px; } /* room for the X */
+.detail-list { margin: 0; padding-left: 18px; line-height: 1.7; }
+.detail-swatches { display: flex; flex-wrap: wrap; gap: 12px; }
+.detail-swatches span { display: grid; gap: 4px; justify-items: start; }
+.detail-swatches i { width: 56px; height: 36px; border-radius: 6px; border: 1px solid var(--tube-700); }
+.detail-swatches code { font: 500 12px var(--font-mono); color: var(--scan-400); }
+/* a case study: the images and videos on the left (they scroll), the text stays on the right */
+.detail.has-gallery { width: min(1120px, 100%); grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
+.detail.has-gallery .detail-body { position: sticky; top: 0; align-self: start; max-height: calc(100svh - 104px); overflow: auto; overscroll-behavior: contain; } /* start: a stretched grid item has no room to stick */
+.detail-gallery { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.detail-gallery img, .detail-gallery video { display: block; width: 100%; height: auto; border-radius: 10px; background: #f2efe8; }
+/* a logo on a sheet: the whole mark, on paper */
+.sheet-art.is-contain img { inset: 14%; width: 72%; height: 72%; object-fit: contain; }
+.sheet-art.is-contain svg > rect, .sheet-art.is-contain svg > text { display: none; } /* the real logo sits on the construction grid */
+/* it still scrolls (wheel, touch, keys), without the bar */
+.detail, .detail-body { scrollbar-width: none; -ms-overflow-style: none; }
+.detail::-webkit-scrollbar, .detail-body::-webkit-scrollbar { display: none; }
+.detail-live { justify-self: start; min-height: 44px; padding: 0 18px; margin: 4px 0 2px; }
+/* above everything in the window (the info column is sticky, so it used to cover the X and catch its clicks) */
+.detail-close { position: absolute; z-index: 5; top: 14px; right: 14px; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--edge-400); background: var(--tube-900); color: var(--scan-200); cursor: pointer; font-size: 16px; }
+.detail-close:hover { border-color: var(--phosphor-300); color: var(--phosphor-300); }
+
+/* ---------- phones: PIXO on top, the table below */
+@media (max-aspect-ratio: 1/1) {
+  .room-head { display: none; } /* the chapter label sits on the table instead */
+  .table-label { display: block; }
+  .table { left: 12px; right: 12px; width: auto; bottom: 3svh; height: 47svh; }
+  .sheets { padding: 11% 6% 6%; gap: 5%; }
+  .sheet { padding: 8px 8px 7px; gap: 5px; }
+  .sheet-meta { font-size: 11px; }
+  .sheet-meta b { font-size: 13px; }
+  .stamp { top: 10px; right: 8px; font-size: 9px; padding: 3px 4px; }
+  .tape { width: 36px; height: 12px; top: -6px; }
+  .detail { grid-template-columns: 1fr; padding: 20px; }
+  .detail.has-gallery { grid-template-columns: 1fr; }
+  .detail.has-gallery .detail-body { position: static; order: -1; max-height: none; overflow: visible; }
+  /* the window scrolls on a phone: the X stays at the top right while it does */
+  .detail > .detail-close { position: sticky; top: 0; order: -2; justify-self: end; margin: -6px -6px -50px 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .room-ch i { animation: none; }
+  .sheet { transition: none; }
+  .sheet-slot { transform: rotate(var(--tilt)); }
+  .detail-backdrop { animation: none; }
+}

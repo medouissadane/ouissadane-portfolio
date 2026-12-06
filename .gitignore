@@ -1,0 +1,9 @@
+node_modules
+.next
+*.tsbuildinfo
+next-env.d.ts
+
+# local tools and secrets
+.claude
+.env*
+.vercel

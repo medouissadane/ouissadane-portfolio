@@ -1,0 +1,42 @@
+@import "./tokens.css";
+@import "./pixo-ui.css";
+@import "./site.css";
+@import "./experience.css";
+@import "./room.css";
+@import "./social.css";
+@import "./print.css";
+@import "./web.css";
+@import "./contact.css";
+@import "./about.css";
+@import "./loader.css";
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--tube-950); color: var(--scan-200); font-family: var(--font-body), system-ui, sans-serif; }
+:focus-visible { outline: 2px solid var(--phosphor-300); outline-offset: 2px; }
+button { font: inherit; }
+
+.lab { display: grid; grid-template-columns: minmax(300px, 380px) 1fr; height: 100dvh; }
+.lab-stage { position: relative; min-width: 0; }
+.lab-panel { display: flex; flex-direction: column; gap: var(--space-6); padding: var(--space-8) var(--space-6); border-right: 1px solid var(--tube-700); overflow-y: auto; background: var(--tube-950); }
+.lab-brand { display: flex; align-items: center; gap: var(--space-2); font: 700 20px/1 var(--font-display); }
+.eyebrow { font: 600 12px/16px var(--font-display); letter-spacing: .12em; text-transform: uppercase; color: var(--scan-400); margin: 0 0 var(--space-2); }
+.lab h1 { margin: 0; font: 700 36px/1.05 var(--font-display); text-wrap: balance; }
+.lab p { margin: 0; font-size: 15px; line-height: 1.55; color: var(--scan-400); }
+.lab .eyebrow { margin: 0 0 var(--space-2); font: 600 12px/16px var(--font-display); color: var(--scan-400); }
+.chips { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.chip { color: var(--scan-200); background: transparent; border: 1px solid var(--edge-400); border-radius: var(--radius-sm); padding: var(--space-2) var(--space-3); font-size: 14px; cursor: pointer; display: inline-flex; align-items: center; gap: var(--space-2); }
+.chip:hover { border-color: var(--phosphor-300); color: var(--phosphor-300); }
+.chip[aria-pressed="true"] { background: var(--chip-fill, var(--phosphor-400)); border-color: var(--chip-fill, var(--phosphor-400)); color: var(--on-glow); }
+.chip-dot { width: 10px; height: 10px; border-radius: 2px; background: var(--chip-fill, var(--phosphor-400)); }
+.chip[aria-pressed="true"] .chip-dot { background: var(--on-glow); }
+.btn { font: 600 15px/20px var(--font-display); letter-spacing: .02em; border-radius: var(--radius-md); border: 1px solid var(--edge-400); background: transparent; color: var(--scan-200); padding: var(--space-3) var(--space-6); cursor: pointer; align-self: flex-start; }
+.btn:hover { border-color: var(--phosphor-300); color: var(--phosphor-300); }
+.lab .hint { font: 400 18px/1.2 var(--font-screen); color: var(--phosphor-300); }
+.status { position: absolute; left: var(--space-6); bottom: var(--space-6); font: 400 22px/1 var(--font-screen); color: var(--phosphor-300); background: var(--tube-900); border: 1px solid var(--tube-700); border-radius: var(--radius-sm); padding: var(--space-2) var(--space-3); }
+.fallback { display: grid; place-items: center; height: 100%; font: 400 24px var(--font-screen); color: var(--phosphor-300); }
+
+@media (max-width: 760px) {
+  .lab { grid-template-columns: 1fr; grid-template-rows: 58dvh auto; height: auto; min-height: 100dvh; }
+  .lab-stage { order: -1; }
+  .lab-panel { border-right: 0; border-top: 1px solid var(--tube-700); padding: var(--space-6) var(--space-4); }
+}

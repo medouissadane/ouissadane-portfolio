@@ -1,0 +1,109 @@
+/* ---------- CH 03 Posters & Print: the wall PIXO paints, and the posters pasted on it.
+   Sits behind the 3D canvas (PIXO stands in front of it).
+   --edge: how far the paint has reached, in px from the left; --rowx: the wall's sideways pan, in px;
+   --win: the room's title (0..1); on each poster slot, --paste (0..1) is how much of it is pasted. */
+
+.print { --floor: 9999; --edge: 0; --rowx: 0; --win: 0; position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.print[data-active="1"] .poster { pointer-events: auto; }
+
+/* fresh mint paint, with roller streaks */
+.paint {
+  position: absolute; left: 0; right: 0; top: 0; height: calc(var(--floor) * 1px);
+  clip-path: inset(0 calc(100% - var(--edge) * 1px) 0 0);
+  background:
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, .05) 0 2px, transparent 2px 9px),
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, .06) 0 1px, transparent 1px 23px),
+    radial-gradient(ellipse 70% 60% at 30% 40%, rgba(255, 255, 255, .08), transparent 70%),
+    linear-gradient(180deg, #1c8d7b, #157264 70%, #0f5a4f);
+}
+/* the studio floor under the wall, with a skirting line; revealed with the paint */
+.print-floor { position: absolute; left: 0; right: 0; bottom: 0; top: calc(var(--floor) * 1px); clip-path: inset(0 calc(100% - var(--edge) * 1px) 0 0);
+  background: linear-gradient(180deg, #0b3a33 0 6px, #0a1a22 6px, #07111a 60%, #050b12); box-shadow: inset 0 1px 0 rgba(62, 224, 192, .5); }
+/* the wet leading edge, just behind the roller */
+.paint-edge { position: absolute; top: 0; bottom: 0; left: calc(var(--edge) * 1px - 26px); width: 26px; background: linear-gradient(90deg, transparent, rgba(62, 224, 192, .55) 70%, rgba(220, 255, 245, .7)); filter: blur(1px); }
+
+.print-head { position: absolute; top: calc(84px + env(safe-area-inset-top, 0px)); left: max(4vw, 24px); display: grid; gap: 6px; justify-items: start; opacity: var(--win); transform: translateY(calc((1 - var(--win)) * -20px)); }
+.print-ch { color: #06352e; text-shadow: none; }
+.print-ch i { background: #06352e; box-shadow: none; }
+.print-title { color: #04241f; text-shadow: 0 2px 0 rgba(255, 255, 255, .15); }
+
+/* the wall: posters in a row, panned by the scroll */
+.wall-row { list-style: none; margin: 0; padding: 0; position: absolute; left: 0; top: calc(var(--floor) * 1px - 7svh); display: flex; align-items: flex-end; gap: 5vw; transform: translate(calc(var(--rowx) * 1px), -100%); will-change: transform; }
+.poster-slot { --paste: 0; position: relative; height: min(54svh, calc(var(--floor) * 1px - 7svh - 190px)); aspect-ratio: var(--a); flex: none; transform: rotate(var(--tilt)); }
+.poster {
+  position: relative; display: block; width: 100%; height: 100%; padding: 0; border: 0; border-radius: 2px; cursor: pointer; pointer-events: none;
+  container-type: size; overflow: hidden; background: transparent;
+  clip-path: inset(0 calc((1 - var(--paste)) * 100%) 0 0);
+  box-shadow: 0 12px 26px rgba(0, 0, 0, .35);
+  transition: transform 260ms cubic-bezier(.2, .8, .2, 1), box-shadow 260ms ease-out;
+}
+.poster:hover, .poster:focus-visible { transform: translateY(-6px) rotate(calc(var(--tilt) * -1)); box-shadow: 0 22px 40px rgba(0, 0, 0, .45); }
+.poster:focus-visible { outline: 3px solid #e9fff9; outline-offset: 5px; }
+/* the corner peels when you point at it */
+.poster::after { content: ""; position: absolute; right: 0; bottom: 0; width: 0; height: 0; background: linear-gradient(135deg, rgba(0, 0, 0, .25), #efe9dc 50%, #d9d1c0); box-shadow: -4px -4px 10px rgba(0, 0, 0, .25); clip-path: polygon(0 0, 100% 0, 0 100%); transition: width 260ms ease-out, height 260ms ease-out; z-index: 3; }
+.poster:hover::after, .poster:focus-visible::after { width: 18%; height: 18%; }
+
+.poster-art { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between; padding: 7cqh 7cqw; box-sizing: border-box; overflow: hidden; text-align: left; }
+.poster-sun { position: absolute; width: 74cqw; aspect-ratio: 1; border-radius: 50%; right: -18cqw; top: -10cqh; }
+.poster-band { position: absolute; left: 0; right: 0; bottom: 18cqh; height: 7cqh; }
+.poster-headline { position: relative; z-index: 1; white-space: pre-line; font: 700 13cqh/.9 var(--font-display); letter-spacing: -0.02em; text-transform: uppercase; }
+.poster-foot { position: relative; z-index: 1; display: flex; align-items: center; gap: 3cqw; font: 600 2.6cqh/1.25 var(--font-body); }
+.poster-mark { display: grid; place-items: center; width: 10cqh; height: 10cqh; border-radius: 1.5cqh; font: 700 3cqh var(--font-display); flex: none; }
+.poster-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+/* wheatpaste: wet paper wrinkles over the print */
+.poster-paste { position: absolute; inset: 0; z-index: 2; pointer-events: none; mix-blend-mode: multiply;
+  background:
+    linear-gradient(100deg, transparent 20%, rgba(0, 0, 0, .07) 22%, transparent 26%),
+    linear-gradient(80deg, transparent 58%, rgba(0, 0, 0, .06) 60%, transparent 63%),
+    linear-gradient(170deg, transparent 40%, rgba(0, 0, 0, .05) 42%, transparent 45%),
+    radial-gradient(ellipse at 30% 20%, rgba(255, 255, 255, .0), rgba(0, 0, 0, .08));
+}
+.poster-stamp { position: absolute; top: 3cqh; right: 4cqw; z-index: 2; font: 700 2.4cqh/1 var(--font-display); letter-spacing: .12em; text-transform: uppercase; color: #fff; background: rgba(194, 54, 90, .9); padding: 1cqh 1.6cqw; border-radius: 3px; transform: rotate(4deg); }
+/* the label fits the poster's width: the title, then the format, cut short with … if too long */
+.poster-label { position: absolute; left: 0; right: 0; top: calc(100% + 10px); display: grid; gap: 5px; font: 400 19px/1.05 var(--font-screen); color: #04241f; opacity: var(--paste); }
+.poster-label b, .poster-label span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+/* the format: a small dark tag, readable on the mint wall and on the dark floor below it */
+.poster-label span { justify-self: start; max-width: 100%; box-sizing: border-box; padding: 4px 8px 3px; border-radius: 4px; font-size: 15px; letter-spacing: .04em; color: #c9fff1; background: rgba(4, 36, 31, .88); box-shadow: 0 0 0 1px rgba(62, 224, 192, .35); }
+
+/* the last sheet on the wall: "See all", a paper note pasted like the posters */
+.poster-more { display: grid; align-content: center; justify-items: center; gap: 2cqh; padding: 8cqh 8cqw; box-sizing: border-box; text-align: center;
+  background: repeating-linear-gradient(0deg, transparent 0 7.2cqh, rgba(4, 36, 31, .12) 7.2cqh calc(7.2cqh + 1px)), #f3efe4; color: #04241f; }
+.poster-more-n { font: 700 22cqh/1 var(--font-display); letter-spacing: -.03em; color: #157264; }
+.poster-more-t { font: 700 9cqh/1 var(--font-display); text-transform: uppercase; letter-spacing: .02em; }
+.poster-more-s { font: 400 5cqh/1.2 var(--font-screen); letter-spacing: .06em; text-transform: uppercase; opacity: .75; }
+.poster-more:hover .poster-more-n, .poster-more:focus-visible .poster-more-n { color: #0f5a4f; }
+
+/* "See all": every poster in a grid, in the site's panel */
+.poster-all { position: relative; width: min(1180px, 100%); max-height: calc(100svh - 48px); overflow: auto; padding: 0 24px 26px; box-sizing: border-box; background: var(--tube-800); border: 1px solid var(--edge-400); border-radius: var(--radius-tube); box-shadow: var(--panel); }
+.poster-all-head { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 20px 0 16px; background: var(--tube-800); }
+.poster-all-head h3 { margin: 0; display: inline-flex; align-items: center; gap: 8px; font: 400 18px/1 var(--font-screen); letter-spacing: .08em; text-transform: uppercase; color: var(--chapter-print); text-shadow: 0 0 10px rgba(62, 224, 192, .45); }
+.poster-all-head h3 i { width: 9px; height: 9px; background: var(--chapter-print); box-shadow: 0 0 8px rgba(62, 224, 192, .8); }
+.poster-all-head h3 span { opacity: .7; }
+.poster-all-close { flex: none; width: 38px; height: 38px; display: grid; place-items: center; padding: 0; border-radius: 10px; cursor: pointer; background: var(--tube-900); border: 1px solid var(--chapter-print); color: var(--chapter-print); font-size: 17px; line-height: 1; box-shadow: 0 0 12px rgba(62, 224, 192, .3); transition: background-color 160ms ease-out, color 160ms ease-out; }
+.poster-all-close:hover, .poster-all-close:focus-visible { background: var(--chapter-print); color: var(--tube-900); outline: none; }
+.poster-all-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 22px 18px; align-items: start; }
+.poster-all-grid button { display: grid; gap: 6px; width: 100%; padding: 0; border: 0; background: none; color: var(--scan-200); text-align: left; cursor: pointer; }
+.poster-all-grid img { display: block; width: 100%; height: auto; object-fit: cover; border-radius: 6px; box-shadow: 0 10px 22px rgba(0, 0, 0, .35); transition: transform 200ms ease-out, box-shadow 200ms ease-out; }
+.poster-all-grid button:hover img, .poster-all-grid button:focus-visible img { transform: translateY(-4px); box-shadow: 0 16px 30px rgba(0, 0, 0, .45), 0 0 0 2px var(--chapter-print); }
+.poster-all-grid button:focus-visible { outline: none; }
+.poster-all-grid b { font: 600 15px/1.2 var(--font-display); }
+.poster-all-grid span { font-size: 13px; opacity: .7; }
+
+/* phones */
+@media (max-aspect-ratio: 1/1) {
+  .print-head { top: calc(68px + env(safe-area-inset-top, 0px)); left: 16px; }
+  .print-title { font-size: 34px; }
+  .wall-row { gap: 10vw; }
+  .poster-slot { height: min(40svh, calc(var(--floor) * 1px - 8svh - 150px), calc(42vw / var(--a))); } /* fits left of PIXO */
+  .poster-label { font-size: 16px; }
+  .poster-label span { font-size: 12px; padding: 3px 6px 2px; }
+  .poster-all { padding: 0 14px 18px; }
+  .poster-all-head h3 { font-size: 14px; }
+  .poster-all-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 12px; }
+  .poster-all-grid b { font-size: 13px; }
+  .poster-all-grid span { font-size: 11px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .poster, .poster::after { transition: none; }
+}

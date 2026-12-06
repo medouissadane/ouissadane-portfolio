@@ -1,0 +1,170 @@
+/* ---------- the opening: nap, wake, dive into PIXO TV, pull back */
+
+/* Top bar stays hidden during the hero and slides in after it (TopBar adds .is-shown) */
+.topbar { opacity: 0; pointer-events: none; transform: translateY(-100%); transition: opacity 500ms ease-out, transform 600ms cubic-bezier(.2, .8, .2, 1); }
+.topbar.is-shown { opacity: 1; pointer-events: auto; transform: none; }
+
+.tv-track { position: relative; height: 260svh; }
+.tv-sticky { position: sticky; top: 0; height: 100svh; overflow: hidden; overflow: clip; /* clip: focusing a field can never scroll the scene */
+  background:
+    radial-gradient(ellipse 60% 50% at 50% 42%, rgba(77, 163, 255, .14), transparent 70%),
+    var(--tube-950);
+}
+.phase-sleep .tv-sticky { background: var(--tube-950); }
+
+/* ---------- the studio behind PIXO */
+.studio-bg { position: absolute; inset: -40px; z-index: 0; pointer-events: none;
+  background: url("/bg/studio-desktop.webp") center 62% / cover no-repeat;
+  transform: translate3d(calc(var(--px, 0px) + var(--walk, 0) * 8vw), var(--py, 0px), 0) scale(calc(var(--zoom, 1.02) + var(--walk, 0) * 0.06)); /* the studio slides by as PIXO walks left */
+  filter: blur(var(--blur, 0px)) brightness(var(--bright, 1)) saturate(.95);
+  transition: filter 1.4s ease-out, --zoom 1.4s ease-out;
+  will-change: transform, filter;
+}
+/* keep the edges and the area around PIXO calm and dark, so he stays the brightest thing */
+.studio-bg::after { content: ""; position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse 55% 50% at 50% 48%, rgba(5, 11, 24, .15), transparent 70%),
+    radial-gradient(ellipse 120% 90% at 50% 50%, transparent 55%, rgba(5, 11, 24, .85)),
+    linear-gradient(to bottom, rgba(5, 11, 24, .55), transparent 22%, transparent 80%, rgba(5, 11, 24, .7));
+}
+.studio-bg[data-depth="close"] { --blur: 9px; --zoom: 1.12; --bright: .62; }
+.studio-bg[data-depth="far"] { --blur: 1.5px; --zoom: 1.02; --bright: .9; }
+.studio-bg[data-depth="room"] { --blur: 3px; --zoom: 1.02; --bright: .72; }
+/* the amber lamp of the drafting corner warms the left side during the walk */
+.studio-bg::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: calc(var(--walk, 0) * .55); background: radial-gradient(ellipse 45% 55% at 22% 45%, rgba(255, 181, 71, .35), transparent 70%); }
+.studio-bg[data-dim="1"] { --bright: .38; }
+.tv-sticky canvas { position: relative; z-index: 1; }
+@property --zoom { syntax: "<number>"; inherits: true; initial-value: 1.02; }
+@media (max-aspect-ratio: 1/1) {
+  .studio-bg { background-image: url("/bg/studio-mobile.webp"); background-position: center 70%; }
+}
+@media (prefers-reduced-motion: reduce) { .studio-bg { transition: none; } }
+
+/* ---------- skip */
+.intro-controls { position: absolute; left: max(var(--space-6), env(safe-area-inset-left, 0px)); right: max(var(--space-6), env(safe-area-inset-right, 0px)); bottom: max(var(--space-6), env(safe-area-inset-bottom, 0px)); z-index: 6; display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); pointer-events: none; }
+.intro-controls > * { pointer-events: auto; }
+.sound-toggle { display: inline-flex; align-items: center; gap: var(--space-2); background: var(--tube-900); border: 1px solid var(--edge-400); color: var(--scan-200); border-radius: var(--radius-pill); padding: var(--space-2) var(--space-4); font: 600 14px/20px var(--font-display); cursor: pointer; animation: rise 600ms ease-out 1.2s both; }
+.sound-toggle:hover { border-color: var(--phosphor-300); color: var(--phosphor-300); }
+.sound-toggle.is-blocked { border-color: var(--phosphor-400); color: var(--phosphor-300); animation: rise 600ms ease-out 1.2s both, sound-nudge 1.6s ease-in-out 2s infinite; }
+@keyframes sound-nudge { 50% { box-shadow: 0 0 0 6px rgba(77, 163, 255, .18), var(--glow-sm); } }
+.sound-toggle[aria-pressed="true"] { border-color: var(--phosphor-400); color: var(--phosphor-300); box-shadow: var(--glow-sm); }
+.skip-intro { background: transparent; border: 1px solid var(--tube-700); color: var(--scan-400); border-radius: var(--radius-sm); padding: var(--space-2) var(--space-3); font: 400 18px/1 var(--font-screen); cursor: pointer; animation: rise 600ms ease-out 1.2s both; }
+.skip-intro:hover { color: var(--phosphor-300); border-color: var(--edge-400); }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+/* ---------- PIXO talking (typed on his screen) */
+.screen-layers { position: relative; width: 1140px; height: 840px; }
+.screen-layers > .tv { position: absolute; inset: 0; }
+.talk { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 70px; padding: 60px 80px; text-align: center; opacity: 0; transition: opacity 400ms ease-out; border-radius: 80px; }
+.talk.on { opacity: 1; }
+.phase-reveal .talk, .phase-live .talk { opacity: 0; transition-duration: 500ms; }
+.talk::after { content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit; background: repeating-linear-gradient(to bottom, transparent 0 4px, var(--scanline) 4px 7px); }
+.talk-eyes { display: flex; gap: 120px; filter: drop-shadow(0 0 14px var(--glow-halo)); }
+.talk-eye { display: grid; grid-template-columns: repeat(5, 30px); gap: 5px; }
+.talk-eye i { width: 30px; height: 30px; }
+.talk-eye i.on { background: var(--phosphor-400); }
+.talk-eye-wrap { position: relative; }
+.talk-blush { position: absolute; left: 20px; right: 20px; bottom: -34px; height: 14px; background: repeating-linear-gradient(to right, var(--chapter-social) 0 26px, transparent 26px 36px); filter: drop-shadow(0 0 10px rgba(255, 107, 139, .6)); }
+.talk-line { margin: 0; min-height: 2.2em; max-width: 980px; font: 400 92px/1.05 var(--font-screen); color: var(--phosphor-300); text-shadow: 0 0 18px var(--glow-halo); letter-spacing: .02em; text-wrap: balance; }
+.talk-caret { animation: tv-pulse 1s steps(1) infinite; }
+.talk-caret.is-typing { animation: none; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---------- PIXO TV (1140 x 840 CSS px on the screen) */
+/* overflow: clip so focusing a button on the screen can never scroll (and misplace) the 3D layer */
+.tv-html { pointer-events: none; overflow: clip !important; }
+.tv { position: relative; width: 1140px; height: 840px; box-sizing: border-box; padding: 54px 64px 40px; display: flex; flex-direction: column; color: var(--scan-200); opacity: 0; overflow: hidden; border-radius: 80px;
+  background: radial-gradient(ellipse 80% 70% at 50% 45%, #0d1c38, var(--tube-900) 70%);
+  font-family: var(--font-body), system-ui, sans-serif;
+}
+.tv::after { content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
+  background:
+    repeating-linear-gradient(to bottom, transparent 0 4px, var(--scanline) 4px 7px),
+    radial-gradient(ellipse 75% 70% at 50% 50%, transparent 60%, rgba(0, 0, 0, .55));
+}
+/* After PIXO talks, his screen asks the visitor to scroll down */
+.scrollcue { align-items: center; justify-content: center; gap: 64px; padding: 70px; }
+.scrollcue-eyes { display: flex; gap: 120px; filter: drop-shadow(0 0 14px var(--glow-halo)); }
+.scrollcue-eye { display: grid; grid-template-columns: repeat(5, 30px); gap: 5px; }
+.scrollcue-eye i { width: 30px; height: 30px; }
+.scrollcue-eye i.on { background: var(--phosphor-400); }
+.scrollcue-btn { display: flex; flex-direction: column; align-items: center; gap: 34px; background: none; border: 0; padding: 20px 40px; cursor: pointer; color: var(--phosphor-300); border-radius: 28px; }
+.scrollcue-btn:focus-visible { outline: 4px solid var(--phosphor-300); outline-offset: 6px; }
+.scrollcue-label { font: 400 92px/1 var(--font-screen); letter-spacing: .06em; text-transform: uppercase; text-shadow: 0 0 18px var(--glow-halo); }
+.scrollcue-arrow { display: grid; grid-template-columns: repeat(7, 22px); gap: 4px; filter: drop-shadow(0 0 12px var(--glow-halo)); animation: cue-bounce 1.1s cubic-bezier(.4, 0, .6, 1) infinite; }
+.scrollcue-arrow i { width: 22px; height: 22px; }
+.scrollcue-arrow i.on { background: var(--phosphor-400); }
+.scrollcue-btn:hover .scrollcue-arrow i.on { background: var(--phosphor-300); }
+@keyframes cue-bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(26px); } }
+
+/* ---------- after the pull-back */
+.follow { position: absolute; left: 50%; bottom: max(var(--space-8), env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 16px); display: grid; gap: var(--space-3); justify-items: center; opacity: 0; pointer-events: none; transition: opacity 500ms ease-out, transform 600ms cubic-bezier(.2, .8, .2, 1); }
+.follow[data-on] { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+.follow-cue { font: 400 22px/1 var(--font-screen); color: var(--scan-400); text-decoration: none; }
+.follow-cue:hover { color: var(--phosphor-300); }
+
+@media (prefers-reduced-motion: reduce) {
+  .scrollcue-arrow { animation: none; }
+  .follow, .topbar, .talk { transition: none; }
+  .talk-caret, .skip-intro, .sound-toggle, .sound-toggle.is-blocked { animation: none; }
+}
+
+/* ---------- PIXO's sounds, shown without words (src/content/script.ts "fx" beats) */
+.talk-inner { position: relative; display: flex; flex-direction: column; align-items: center; gap: 70px; width: 100%; }
+
+/* yawn: eyes squeeze shut, a pixel mouth opens wide */
+.talk-mouth { position: absolute; left: 50%; top: 196px; width: 90px; height: 90px; margin-left: -45px; border: 15px solid var(--phosphor-400); border-radius: 18px; transform: scale(0); opacity: 0; filter: drop-shadow(0 0 14px var(--glow-halo)); }
+.fx-yawn .talk-mouth { animation: fx-yawn 900ms ease-in-out both; }
+@keyframes fx-yawn { 0% { transform: scale(.2, .1); opacity: 1; } 45%, 70% { transform: scale(1.1, 1.3); opacity: 1; } 100% { transform: scale(.3, .1); opacity: 0; } }
+
+/* static: TV snow over the whole screen */
+.talk-static { position: absolute; inset: 0; border-radius: 80px; opacity: 0; pointer-events: none; mix-blend-mode: screen;
+  background:
+    repeating-linear-gradient(0deg, rgba(219, 233, 255, .16) 0 2px, transparent 2px 5px),
+    repeating-linear-gradient(90deg, rgba(141, 198, 255, .22) 0 3px, transparent 3px 7px, rgba(219, 233, 255, .12) 7px 9px, transparent 9px 13px);
+}
+.fx-static .talk-static { animation: fx-snow 90ms steps(2) infinite; opacity: 1; }
+.fx-static .talk-inner { animation: fx-flicker 120ms steps(2) infinite; }
+@keyframes fx-snow { 0% { background-position: 0 0, 0 0; } 50% { background-position: 7px 3px, -11px 2px; } 100% { background-position: -5px 6px, 9px -4px; } }
+@keyframes fx-flicker { 50% { opacity: .35; transform: translateX(6px); } }
+
+/* beep: rings pulse out from between the eyes */
+.talk-beep { position: absolute; left: 50%; top: 85px; width: 0; height: 0; pointer-events: none; }
+.talk-beep i { position: absolute; left: -60px; top: -60px; width: 120px; height: 120px; border: 10px solid var(--phosphor-300); border-radius: 26px; opacity: 0; box-shadow: 0 0 24px var(--glow-halo); }
+.fx-beep .talk-beep i { animation: fx-beep 420ms ease-out both; }
+.fx-beep .talk-beep i:nth-child(2) { animation-delay: 70ms; }
+.fx-beep .talk-beep i:nth-child(3) { animation-delay: 140ms; }
+@keyframes fx-beep { 0% { transform: scale(.2); opacity: 1; } 100% { transform: scale(3.2); opacity: 0; } }
+.fx-beep .talk-eyes { animation: fx-pop 200ms ease-out; }
+@keyframes fx-pop { 50% { transform: scale(1.12); } }
+
+/* gasp: the whole screen jolts */
+.fx-gasp .talk-inner { animation: fx-shake 300ms linear; }
+@keyframes fx-shake { 0%, 100% { transform: none; } 20% { transform: translate(-16px, -10px); } 40% { transform: translate(14px, 8px); } 60% { transform: translate(-10px, 6px); } 80% { transform: translate(8px, -6px); } }
+
+/* nervous laugh: jittery, a drop of sweat */
+.fx-nervous .talk-eyes { animation: fx-jitter 110ms steps(2) infinite; }
+@keyframes fx-jitter { 50% { transform: translate(5px, -3px); } }
+.talk-sweat { position: absolute; right: -36px; top: -14px; width: 22px; height: 30px; background: var(--phosphor-300); clip-path: polygon(50% 0, 100% 60%, 80% 100%, 20% 100%, 0 60%); opacity: 0; }
+.fx-nervous .talk-sweat { animation: fx-sweat 750ms ease-in both; }
+@keyframes fx-sweat { 0% { opacity: 1; transform: translateY(0); } 100% { opacity: 0; transform: translateY(70px); } }
+
+/* glitch: the written words scramble and split into colours */
+.fx-glitch .talk-line { color: var(--scan-200); text-shadow: -6px 0 var(--chapter-social), 6px 0 var(--chapter-print); animation: fx-slice 90ms steps(2) infinite; }
+@keyframes fx-slice { 0% { clip-path: inset(0 0 55% 0); transform: translateX(-12px); } 50% { clip-path: inset(45% 0 0 0); transform: translateX(12px); } 100% { clip-path: none; transform: none; } }
+.fx-glitch .talk-eyes { animation: fx-flicker 100ms steps(2) infinite; }
+
+/* chuckle: happy eyes bounce */
+.fx-chuckle .talk-eyes { animation: fx-bounce 180ms ease-in-out infinite; }
+@keyframes fx-bounce { 50% { transform: translateY(-14px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  /* keep the gist, drop the shaking: effects show as a still frame */
+  .fx-gasp .talk-inner, .fx-nervous .talk-eyes, .fx-chuckle .talk-eyes, .fx-static .talk-inner, .fx-glitch .talk-eyes, .fx-glitch .talk-line, .fx-static .talk-static { animation: none; }
+  .fx-yawn .talk-mouth { animation: none; transform: scale(1); opacity: 1; }
+  .fx-beep .talk-beep i { animation: none; opacity: .8; transform: scale(1.6); }
+  .fx-beep .talk-beep i + i { display: none; }
+  .fx-nervous .talk-sweat { animation: none; opacity: 1; }
+}
+
+@keyframes tv-pulse { 50% { opacity: .35; } }

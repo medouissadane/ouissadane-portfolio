@@ -1,0 +1,32 @@
+/* the loading screen: the ou. symbol draws itself (o, then u, then the blue dot) while the studio loads */
+.loader {
+  position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; align-content: center; gap: 28px;
+  background: radial-gradient(70% 50% at 50% 46%, #12203d, var(--tube-950) 75%);
+  transition: opacity 600ms ease-out, visibility 0s linear 600ms;
+}
+.loader.is-leaving { opacity: 0; visibility: hidden; pointer-events: none; }
+/* CRT lines, like the rest of the site */
+.loader::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .45; background: repeating-linear-gradient(to bottom, transparent 0 3px, rgba(0, 0, 0, .16) 3px 5px); }
+.loader-mark { grid-area: 1 / 1; width: min(46vw, 260px); overflow: visible; filter: drop-shadow(0 0 22px rgba(77, 163, 255, .28)); }
+.loader-ring { grid-area: 1 / 1; width: min(64vw, 360px); aspect-ratio: 1; border-radius: 50%; border: 2px solid rgba(140, 198, 255, .2); opacity: 0; transform: scale(.7);
+  animation: loader-ring 1.3s cubic-bezier(.2, .8, .2, 1) 1.9s forwards; }
+.loader-o, .loader-u { stroke-dasharray: 1; stroke-dashoffset: 1; }
+.loader-o { animation: loader-draw 1s cubic-bezier(.65, 0, .35, 1) .2s both; }
+.loader-u { animation: loader-draw 1s cubic-bezier(.65, 0, .35, 1) .75s both; }
+.loader-dot { transform-box: fill-box; transform-origin: center; transform: scale(0); animation: loader-pop .6s cubic-bezier(.34, 1.8, .5, 1) 1.65s forwards; }
+/* still loading after the animation: the dot breathes */
+.loader.is-waiting .loader-dot { animation: loader-breathe 1.2s ease-in-out infinite; transform: scale(1); }
+.loader-word { grid-area: 2 / 1; margin: 0; font: 400 22px/1 var(--font-screen); letter-spacing: .3em; text-transform: uppercase; color: var(--scan-400); opacity: 0; animation: loader-fade .6s ease-out 1.8s forwards; }
+/* hidden until it starts: a round cap would show a dot even at length 0 */
+@keyframes loader-draw { 0% { stroke-dashoffset: 1; opacity: 0; } 1% { opacity: 1; } to { stroke-dashoffset: 0; opacity: 1; } }
+@keyframes loader-pop { to { transform: scale(1); } }
+@keyframes loader-ring { 60% { opacity: 1; } to { opacity: .4; transform: scale(1); } }
+@keyframes loader-fade { to { opacity: 1; } }
+@keyframes loader-breathe { 50% { transform: scale(.7); opacity: .6; } }
+@media (prefers-reduced-motion: reduce) {
+  .loader-o, .loader-u { stroke-dashoffset: 0; animation: none; }
+  .loader-dot { transform: none; animation: none; }
+  .loader-ring { animation: none; opacity: .4; transform: none; }
+  .loader-word { animation: none; opacity: 1; }
+  .loader.is-waiting .loader-dot { animation: none; }
+}

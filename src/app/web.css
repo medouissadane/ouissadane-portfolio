@@ -1,0 +1,158 @@
+/* ---------- CH 04 Web & UI: the blueprint left after PIXO's DELETE, and the PIXO OS desktop on it.
+   Sits behind the 3D canvas (PIXO stands in front of it), above the poster wall.
+   --din: the desktop and the title come in (0..1); --area: where PIXO's side starts, in px (the desktop stays left
+   of it); --floor: where the floor starts, in px. On each window: --d (its distance from the front window: 0 in
+   front, negative behind, positive still coming) and --s (how far its site has scrolled, 0..1). */
+
+.web { --din: 0; --dout: 0; --wout: 0; --area: 9999; --floor: 9999; position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; opacity: calc(1 - var(--wout)); } /* --dout, --wout: CH 05, the desktop then the blueprint go away */
+.web[data-active="1"] .win, .web[data-active="1"] .dock-app { pointer-events: auto; }
+.web .web-grid { position: absolute; inset: 0; z-index: auto; width: 100%; height: 100%; } /* not the 3D canvas rule */
+
+.web-head { position: absolute; top: calc(84px + env(safe-area-inset-top, 0px)); left: max(4vw, 24px); display: grid; gap: 6px; justify-items: start; opacity: var(--din); transform: translateY(calc((1 - var(--din)) * -20px)); }
+.web-ch { color: var(--px-phosphor-300, #8cc6ff); }
+/* a small title here: the room is the desktop */
+.web .web-title { font-size: clamp(30px, 2.8vw, 44px); text-shadow: 0 0 22px rgba(77, 163, 255, .3), 0 2px 14px rgba(5, 11, 24, .9); }
+.web-ch i { background: var(--px-phosphor-400, #4da3ff); box-shadow: 0 0 10px rgba(77, 163, 255, .6); }
+
+/* ---------- PIXO OS */
+.desk {
+  position: absolute; left: max(4vw, 24px); top: calc(84px + 82px);
+  width: max(240px, calc(var(--area) * 1px - max(4vw, 24px) - 28px));
+  height: calc(100svh - 84px - 82px - 18px); /* down to the bottom of the screen: the floor in front is free */
+  display: flex; flex-direction: column;
+  border: 1px solid var(--px-edge-400, #5272a8); border-radius: 14px; overflow: hidden;
+  background: rgba(5, 11, 24, .72); box-shadow: 0 30px 60px rgba(0, 0, 0, .45), 0 0 0 1px rgba(140, 198, 255, .08) inset;
+  opacity: calc(var(--din) * (1 - var(--dout))); transform: translateY(calc((1 - var(--din)) * 40px)) scale(calc(.96 + var(--din) * .04 - var(--dout) * .06)); transform-origin: 50% 100%;
+}
+.os-bar { flex: none; display: flex; justify-content: space-between; align-items: center; gap: 12px; height: 40px; padding: 0 12px; font: 400 16px/1 var(--font-screen); color: var(--px-scan-400, #8ea3c4); background: rgba(18, 32, 61, .9); border-bottom: 1px solid rgba(82, 114, 168, .5); }
+.os-logo { color: var(--px-phosphor-300, #8cc6ff); }
+.os-right { display: flex; gap: 16px; white-space: nowrap; overflow: hidden; }
+
+.wins { list-style: none; margin: 0; padding: 0; position: relative; flex: 1; min-height: 0; overflow: hidden; } /* the next window waits out of sight */
+.win-slot {
+  --d: 1.3; --s: 0;
+  position: absolute; inset: 16px 14px 10px;
+  transform:
+    translateY(calc(clamp(0, var(--d), 1.3) * 110%))
+    translateY(calc(clamp(0, var(--d) * -1, 3) * -16px))
+    scale(calc(1 - clamp(0, var(--d) * -1, 3) * .05));
+  opacity: calc(1 - clamp(0, var(--d) * -1 - 1, 2) * .35); /* the window just behind stays solid */
+  transform-origin: 50% 0;
+  will-change: transform;
+}
+.win {
+  display: flex; flex-direction: column; width: 100%; height: 100%; padding: 0; border: 1px solid #2c4675; border-radius: 10px; overflow: hidden; cursor: pointer; pointer-events: none;
+  background: #12203d; color: inherit; text-align: left; font: inherit;
+  box-shadow: 0 24px 50px rgba(0, 0, 0, .5);
+  transition: transform 220ms cubic-bezier(.2, .8, .2, 1), box-shadow 220ms ease-out;
+}
+.win:hover, .win:focus-visible { transform: translateY(-4px); box-shadow: 0 30px 60px rgba(0, 0, 0, .55), 0 0 0 2px var(--px-phosphor-400, #4da3ff); }
+.win:focus-visible { outline: 3px solid var(--px-phosphor-300, #8cc6ff); outline-offset: 4px; }
+.win-chrome { flex: none; display: flex; align-items: center; gap: 12px; height: 40px; padding: 0 10px; background: #1e3358; }
+.win-dots { display: flex; gap: 6px; }
+.win-dots i { width: 11px; height: 11px; border-radius: 50%; background: #ff6b8b; }
+.win-dots i:nth-child(2) { background: #ffb547; }
+.win-dots i:nth-child(3) { background: #3ee0c0; }
+.win-tab { display: flex; align-items: center; gap: 8px; min-width: 0; max-width: 32%; flex: none; height: 30px; margin-top: 10px; padding: 0 12px; border-radius: 8px 8px 0 0; background: #12203d; font: 600 13px/1 var(--font-body); color: #dbe9ff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.win-tab b, .dock-app b { display: grid; place-items: center; flex: none; width: 16px; height: 16px; border-radius: 4px; font: 700 8px/1 var(--font-display); }
+.win-concept { flex: none; font: 700 10px/1 var(--font-display); letter-spacing: .12em; text-transform: uppercase; color: #fff; background: rgba(194, 54, 90, .9); padding: 4px 7px; border-radius: 3px; }
+.win-url { flex: 1; min-width: 0; display: block; padding: 6px 12px; border-radius: 999px; background: #0a1428; font: 400 13px/1.2 var(--font-mono, monospace); color: #8ea3c4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.win-lock { font-size: 10px; }
+.win-view { position: relative; display: block; flex: 1; min-height: 0; overflow: hidden; container-type: size; background: #fff; }
+/* the site scrolls by itself, from its top to its bottom */
+.site { position: absolute; left: 0; top: 0; width: 100%; display: block; transform: translateY(calc(var(--s) * (100cqh - 100%))); }
+.site-img img { display: block; width: 100%; height: auto; }
+.win-cursor { position: absolute; left: calc(22% + var(--s) * 46%); top: calc(28% + var(--s) * 30%); filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .4)); pointer-events: none; }
+
+.dock { display: flex; justify-content: center; gap: 8px; }
+.dock-app { display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 1px solid transparent; border-radius: 9px; background: #0a1428; cursor: pointer; pointer-events: none; }
+.dock-app b { width: 22px; height: 22px; border-radius: 6px; font-size: 10px; }
+.win-tab b.app-logo, .dock-app b.app-logo { background: transparent; }
+.app-logo img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.dock-app[aria-current="true"] { border-color: var(--px-phosphor-400, #4da3ff); box-shadow: 0 0 12px rgba(77, 163, 255, .45); }
+.dock-app:focus-visible { outline: 3px solid var(--px-phosphor-300, #8cc6ff); outline-offset: 2px; }
+
+/* ---------- the mock site, in units of the window's width (cqw) */
+.site > span { display: block; }
+.s-nav { display: flex !important; align-items: center; gap: 2.4cqw; padding: 2.6cqw 4cqw; }
+.s-logo { display: grid; place-items: center; width: 5cqw; height: 5cqw; border-radius: 1.2cqw; background: var(--ac); color: var(--bg); font: 700 2cqw/1 var(--font-display); }
+.s-name { font: 700 2cqw/1 var(--font-body); }
+.s-links { display: flex; gap: 3cqw; margin-left: auto; font: 500 1.7cqw/1 var(--font-body); opacity: .75; }
+.s-links i { font-style: normal; }
+.s-btn { display: inline-block; padding: 1.2cqw 2.4cqw; border-radius: 99px; background: var(--ac); color: var(--bg); font: 700 1.7cqw/1 var(--font-body); }
+.s-ghost { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 .25cqw var(--ink); }
+.s-hero { display: grid !important; grid-template-columns: 1.1fr .9fr; gap: 4cqw; align-items: center; padding: 6cqw 4cqw 8cqw; }
+.s-hero-text { display: grid; gap: 2.6cqw; justify-items: start; }
+.s-h1 { white-space: pre-line; font: 700 6.6cqw/.95 var(--font-display); letter-spacing: -.02em; }
+.s-sub { font: 400 1.9cqw/1.4 var(--font-body); opacity: .8; max-width: 40cqw; }
+.s-ctas { display: flex; gap: 1.6cqw; }
+.s-visual { position: relative; aspect-ratio: 1; }
+.s-circle { position: absolute; inset: 6% 6% 18% 14%; border-radius: 50%; background: var(--ac); }
+.s-rect { position: absolute; left: 0; right: 30%; bottom: 0; height: 34%; border-radius: 2cqw; background: var(--ex); }
+.s-logos { display: flex !important; justify-content: space-between; gap: 3cqw; padding: 3cqw 6cqw; border-block: .2cqw solid color-mix(in srgb, var(--ink) 15%, transparent); }
+.s-logos i { width: 11cqw; height: 2.6cqw; border-radius: 1cqw; background: color-mix(in srgb, var(--ink) 22%, transparent); }
+.s-cards { display: grid !important; grid-template-columns: repeat(3, 1fr); gap: 3cqw; padding: 7cqw 4cqw; }
+.s-card { display: grid; gap: 1.4cqw; padding: 3cqw; border-radius: 2cqw; background: color-mix(in srgb, var(--ink) 7%, transparent); }
+.s-icon { width: 6cqw; height: 6cqw; border-radius: 1.6cqw; background: var(--ac); margin-bottom: 1cqw; }
+.s-line { display: block; height: 1.3cqw; border-radius: 1cqw; background: color-mix(in srgb, var(--ink) 25%, transparent); }
+.s-line-b { height: 2cqw; width: 70%; background: color-mix(in srgb, var(--ink) 60%, transparent); }
+.s-line-s { width: 55%; }
+.s-band { display: grid !important; gap: 2cqw; padding: 8cqw 6cqw; background: var(--ac); color: var(--bg); }
+.s-quote { font: 700 4.4cqw/1.05 var(--font-display); }
+.s-by { font: 500 1.8cqw/1 var(--font-body); opacity: .8; }
+.s-grid { display: grid !important; grid-template-columns: repeat(2, 1fr); gap: 3cqw; padding: 7cqw 4cqw; }
+.s-tile { position: relative; aspect-ratio: 4 / 3; border-radius: 2cqw; background: color-mix(in srgb, var(--ex) 30%, var(--bg)); overflow: hidden; }
+.s-tile i { position: absolute; width: 40%; aspect-ratio: 1; left: 30%; top: 20%; border-radius: 50%; background: var(--ex); }
+.s-tile:nth-child(2n) i { border-radius: 2cqw; background: var(--ac); }
+.s-foot { display: grid !important; grid-template-columns: repeat(3, 1fr); gap: 4cqw; padding: 6cqw 4cqw 10cqw; background: var(--ink); }
+.s-foot .s-line { background: color-mix(in srgb, var(--bg) 30%, transparent); }
+.s-foot .s-line-b { background: color-mix(in srgb, var(--bg) 70%, transparent); }
+.s-col { display: grid; gap: 1.6cqw; }
+
+/* a narrow window (phones): the site goes to its mobile layout */
+@container (max-width: 420px) {
+  .s-links { display: none; }
+  .s-nav { gap: 3cqw; padding: 4cqw 5cqw; }
+  .s-logo { width: 9cqw; height: 9cqw; font-size: 3.6cqw; border-radius: 2cqw; }
+  .s-name { font-size: 4cqw; }
+  .s-btn { font-size: 3.6cqw; padding: 2.4cqw 4.4cqw; }
+  .s-nav .s-btn { margin-left: auto; }
+  .s-hero { grid-template-columns: 1fr; padding: 8cqw 5cqw; }
+  .s-h1 { font-size: 11cqw; }
+  .s-sub { font-size: 4cqw; max-width: none; }
+  .s-visual { width: 70%; }
+  .s-logos i { height: 4cqw; }
+  .s-cards, .s-grid, .s-foot { grid-template-columns: 1fr; }
+  .s-card { padding: 5cqw; gap: 2.4cqw; }
+  .s-icon { width: 10cqw; height: 10cqw; }
+  .s-line { height: 2.4cqw; }
+  .s-line-b { height: 3.6cqw; }
+  .s-quote { font-size: 8cqw; }
+  .s-by { font-size: 3.4cqw; }
+}
+
+/* phones */
+@media (max-aspect-ratio: 1/1) {
+  .web-head { top: calc(68px + env(safe-area-inset-top, 0px)); left: 16px; }
+  .web .web-title { font-size: 24px; }
+  /* shaped like a phone, tall; PIXO has stepped back and stands small beside it, on the right */
+  .desk { left: 12px; top: calc(68px + 66px); height: calc(100svh - 68px - 66px - 16px); width: min(64vw, calc((100svh - 68px - 66px - 16px) * .5)); border-radius: 26px; border-width: 2px; }
+  .os-bar { height: 40px; padding: 0 8px; }
+  .os-logo, .os-right span:not(:last-child) { display: none; }
+  .win-slot { inset: 8px 6px 6px; }
+  .win-chrome { height: 34px; gap: 6px; padding: 0 8px; }
+  .win-dots { display: none; }
+  .win-tab { display: none; }
+  .win-concept { display: none; }
+  .win-url { font-size: 12px; text-align: center; }
+  .dock-app { width: 30px; height: 30px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .win { transition: none; }
+}
+
+/* CH 05: each window shrinks up into the dock (--m: 0 open .. 1 closed) */
+.win-slot { --m: 0; }
+.win-slot > .win { transform: translateY(calc(var(--m) * -60% + var(--lift, 0px))) scale(calc(1 - var(--m) * .94)); opacity: calc(1 - var(--m) * var(--m)); transform-origin: 50% 0; }
+.win-slot > .win:hover, .win-slot > .win:focus-visible { --lift: -4px; }

@@ -1,0 +1,39 @@
+/* PIXO tokens, generated from the design system tokens.json. Fonts come from next/font in layout.tsx. */
+:root {
+  --tube-950: #050b18;
+  --tube-900: #0a1428;
+  --tube-800: #12203d;
+  --tube-700: #1e3358;
+  --edge-400: #5272a8;
+  --scan-200: #dbe9ff;
+  --scan-400: #8ea3c4;
+  --phosphor-300: #8cc6ff;
+  --phosphor-400: #4da3ff;
+  --phosphor-600: #1f6fe0;
+  --on-glow: #04101f;
+  --chapter-brand: #ffb547;
+  --chapter-social: #ff6b8b;
+  --chapter-print: #3ee0c0;
+  --chapter-web: var(--phosphor-400);
+  --signal-live: #5ff29a;
+  --signal-error: #ff8a7a;
+  --scanline: rgba(5, 11, 24, 0.55);
+  --glow-halo: rgba(77, 163, 255, 0.35);
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-24: 96px;
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-tube: 28px;
+  --radius-pill: 999px;
+  --glow-sm: 0 0 12px rgba(77, 163, 255, 0.35);
+  --glow-lg: 0 0 48px rgba(77, 163, 255, 0.35);
+  --panel: 0 12px 32px rgba(0, 0, 0, 0.45);
+  color-scheme: dark;
+}

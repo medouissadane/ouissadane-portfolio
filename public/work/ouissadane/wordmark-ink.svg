@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-216 -60 436 64" role="img" aria-label="ouissadane">
+  <g fill="none" stroke="#0a1630" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="-192" cy="-18" r="18"/>
+    <path d="M-162,-36 L-162,-18 A18 18 0 0 0 -126,-18 L-126,0"/>
+    <path d="M-114,-36 L-114,0"/>
+    <path d="M-72,-36 H-93 A9 9 0 0 0 -93,-18 H-81 A9 9 0 0 1 -81,0 H-102"/>
+    <path d="M-30,-36 H-51 A9 9 0 0 0 -51,-18 H-39 A9 9 0 0 1 -39,0 H-60"/>
+    <circle cx="0" cy="-18" r="18"/>
+    <path d="M18,-36 L18,0"/>
+    <circle cx="48" cy="-18" r="18"/>
+    <path d="M66,-56 L66,0"/>
+    <circle cx="96" cy="-18" r="18"/>
+    <path d="M114,-36 L114,0"/>
+    <path d="M126,-36 L126,0 M126,-18 A18 18 0 0 1 162,-18 L162,0"/>
+    <path d="M174,-18 H210 A18 18 0 1 0 204.7,-5.3"/>
+  </g>
+  <circle cx="-114" cy="-50" r="4.5" fill="#4da3ff"/>
+</svg>
